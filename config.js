@@ -20,7 +20,7 @@ window.GAME_CONFIG = {
   hostPin: "8888",
 
   // 3. 預設手機端公開網址 (可在大螢幕大廳介面動態修改並記住於 localStorage)
-  defaultMobileUrl: "",
+  defaultMobileUrl: "https://hao75312-byte.github.io/familyparty2027-mobile/mobile.html",
 
   // 4. 2,000 元精確獎金分配模型 (11 人人人有獎)
   prizes: {

@@ -9,7 +9,9 @@
   <!-- 典雅黑金字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap"
+    rel="stylesheet" />
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -466,7 +468,8 @@
       </div>
 
       <!-- 第二階段玩家互動區（Round 1 找碴提示 / Round 2 目擊證詞與鎖匠） -->
-      <div class="card" id="player-stage2-area" style="display: none; flex-direction: column; gap: 14px; flex: 1; justify-content: center; text-align: center;">
+      <div class="card" id="player-stage2-area"
+        style="display: none; flex-direction: column; gap: 14px; flex: 1; justify-content: center; text-align: center;">
         <div id="player-s2-content"></div>
       </div>
     </section>
@@ -501,7 +504,7 @@
         <button class="btn btn-red" id="btn-remote-lottery">🎰 啟動樂透分隊（大螢幕抽籤）</button>
       </div>
 
-      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="card" id="remote-buzzer-card" style="display: flex; flex-direction: column; gap: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span class="label">🔔 搶答遙控</span>
           <button class="btn btn-outline" id="btn-remote-trial"
@@ -509,7 +512,7 @@
         </div>
 
         <div class="remote-grid">
-          <button class="btn btn-gold" id="btn-remote-open-buzzer">🔔 開放搶答</button>
+          <button class="btn btn-gold" id="btn-remote-open-buzzer">🔔 開放搶答 (3秒)</button>
           <button class="btn btn-outline" id="btn-remote-reset-buzzer">🔄 重置搶答</button>
         </div>
 
@@ -524,37 +527,47 @@
         </div>
       </div>
 
-      <!-- 只給主持人看的題目控場與答案小抄區 -->
-      <div class="card" style="display: flex; flex-direction: column; gap: 10px; border-color: rgba(234, 128, 252, 0.45);">
-        <div class="label" style="color: #EA80FC;">🔒 主持人專屬：第一階段題目控場與答案小抄</div>
-        <div id="remote-host-cheat-sheet" style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; background: rgba(0,0,0,0.35); padding: 10px 12px; border-radius: 10px;">
-          切換至「第一階段」後，此處將顯示目前題目與標準答案小抄。
-        </div>
+      <!-- 只給主持人看的第一階段順流程遙控與答案小抄區 -->
+      <div class="card" id="remote-s1-card"
+        style="display: flex; flex-direction: column; gap: 10px; border-color: rgba(234, 128, 252, 0.45);">
+        <div class="label" style="color: #EA80FC;">🔒 第一階段順流程遙控與答案小抄</div>
         <div class="remote-grid">
           <button class="btn btn-outline" data-s1-cmd="s1_prev">⬅️ 上一題</button>
           <button class="btn btn-outline" data-s1-cmd="s1_next">➡️ 下一題</button>
-          <button class="btn btn-gold" data-s1-cmd="s1_question">❓ 顯示題目</button>
-          <button class="btn btn-outline" data-s1-cmd="s1_hint">💡 下個提示</button>
         </div>
-        <button class="btn btn-purple" data-s1-cmd="s1_proof">🔨 公布解答與鐵證</button>
+        <div id="remote-host-cheat-sheet"
+          style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; background: rgba(0,0,0,0.35); padding: 10px 12px; border-radius: 10px;">
+          切換至「第一階段」後，此處將顯示目前題目與標準答案小抄。
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">控場順序（1 → 2 → 3）：</div>
+        <button class="btn btn-gold" data-s1-cmd="s1_question">❓ 1. 顯示題目</button>
+        <button class="btn btn-outline" data-s1-cmd="s1_hint">💡 2. 公開下個提示（自動解鎖）</button>
+        <button class="btn btn-purple" data-s1-cmd="s1_proof">🔨 3. 公布解答與鐵證</button>
       </div>
 
       <!-- 主持人專屬：第二階段遙控（依目前遊戲分頁順流程顯示） -->
-      <div class="card" style="display: flex; flex-direction: column; gap: 10px; border-color: rgba(216, 166, 108, 0.55);">
+      <div class="card" id="remote-s2-card"
+        style="display: flex; flex-direction: column; gap: 10px; border-color: rgba(216, 166, 108, 0.55);">
         <div class="label">🔍 第二階段遙控（請選目前關卡）</div>
         <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
-          <button class="mini-btn" id="btn-remote-s2-tab-fg" data-s2-cmd="s2_fg_easy" style="padding:8px 4px;">① 座標尋寶</button>
-          <button class="mini-btn" id="btn-remote-s2-tab-pd" data-s2-cmd="s2_pd_ori" style="padding:8px 4px;">② 照片找碴</button>
-          <button class="mini-btn" id="btn-remote-s2-tab-r2" data-s2-cmd="s2_r2_start" style="padding:8px 4px;">③ 尋找真凶</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-fg" data-s2-cmd="s2_fg_easy" style="padding:8px 4px;">①
+            座標尋寶</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-pd" data-s2-cmd="s2_pd_ori" style="padding:8px 4px;">②
+            照片找碴</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-r2" data-s2-cmd="s2_r2_start" style="padding:8px 4px;">③
+            尋找真凶</button>
         </div>
 
         <!-- ① 座標尋寶 -->
         <div id="remote-s2-panel-fg" style="display:flex; flex-direction:column; gap:8px;">
           <div style="font-size:0.82rem; color:var(--text-muted);">步驟 A：選擇難度</div>
           <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
-            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_easy">Lv.1 4×4</button>
-            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_mid">Lv.2 8×8</button>
-            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_hard">Lv.3 10×10</button>
+            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_easy">Lv.1
+              4×4</button>
+            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_mid">Lv.2
+              8×8</button>
+            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_hard">Lv.3
+              10×10</button>
           </div>
           <div style="font-size:0.82rem; color:var(--text-muted);">步驟 B：搶答與遮罩順序</div>
           <button class="btn btn-outline" data-s2-cmd="s2_mask_ready">🔔 1. 蓋上遮罩＋開放搶答</button>
@@ -600,7 +613,9 @@
   <div class="modal-backdrop" id="mobile-countdown-overlay" style="z-index: 120;">
     <div class="modal-box" style="max-width: 300px; border-width: 3px; padding: 32px 24px;">
       <div style="font-size: 1.25rem; font-weight: 800; color: var(--gold-light);">⏱️ 準備搶答！</div>
-      <div id="mobile-countdown-num" style="font-size: 7rem; font-weight: 900; line-height: 1; color: #FF5252; text-shadow: 0 0 30px rgba(255, 82, 82, 0.85);">3</div>
+      <div id="mobile-countdown-num"
+        style="font-size: 7rem; font-weight: 900; line-height: 1; color: #FF5252; text-shadow: 0 0 30px rgba(255, 82, 82, 0.85);">
+        3</div>
       <div style="font-size: 0.95rem; color: var(--text-muted);">倒數結束後立刻點擊搶答！</div>
     </div>
   </div>
@@ -801,15 +816,26 @@
             });
           }
 
+          // 依目前階段自動顯示對應遙控卡片，避免畫面冗長
+          const st = gameState.stage || "lobby";
+          document.getElementById("btn-remote-lottery").style.display = (st === "lobby" || st === "lottery") ? "inline-flex" : "none";
+          document.getElementById("remote-buzzer-card").style.display = (st === "stage1" || st === "stage2") ? "flex" : "none";
+          document.getElementById("remote-s1-card").style.display = st === "stage1" ? "flex" : "none";
+          document.getElementById("remote-s2-card").style.display = st === "stage2" ? "flex" : "none";
+          document.querySelectorAll("[data-remote-stage]").forEach((b) => {
+            b.style.background = b.getAttribute("data-remote-stage") === st ? "rgba(216,166,108,0.35)" : "";
+          });
+
           // 渲染主持人專屬第一階段題目小抄
           const cheatEl = document.getElementById("remote-host-cheat-sheet");
           const meta = gameState.stage1Meta;
           if (meta && gameState.stage === "stage1") {
+            const phaseLabel = meta.phase === "observe" ? "封面／觀察期" : meta.phase === "question" ? "問答／提示期" : "已公布解答";
             cheatEl.innerHTML = `
               <div style="color:var(--gold-light); font-weight:800;">(${meta.qIndex + 1}/${meta.total}) ${meta.title} ${meta.isTrial ? "[試玩]" : ""}</div>
               <div style="margin-top:4px; color:#FFF;">題目：${meta.question}</div>
               <div style="margin-top:4px; color:#A5D6A7; font-weight:800;">✅ 答案小抄：${meta.answer}</div>
-              <div style="margin-top:4px; font-size:0.82rem;">狀態：${meta.phase} ｜ 已開提示：${meta.hintCount}/${meta.totalHints}</div>
+              <div style="margin-top:4px; font-size:0.82rem;">目前進度：${phaseLabel} ｜ 已開提示：${meta.hintCount}/${meta.totalHints}</div>
             `;
           } else {
             cheatEl.textContent = "切換至「第一階段」後，此處將顯示目前題目與標準答案小抄。";

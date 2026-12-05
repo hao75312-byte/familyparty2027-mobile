@@ -13,8 +13,9 @@
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <!-- 嘗試載入同目錄 config.js；若單檔上傳雲端則自動使用下方內建備援設定 -->
+  <!-- 嘗試載入同目錄 config.js / questions_stage2.js；若單檔上傳雲端則自動使用內建備援設定 -->
   <script src="config.js"></script>
+  <script src="questions_stage2.js"></script>
 
   <style>
     :root {
@@ -451,7 +452,7 @@
             id="player-coop-text">0%</strong></span>
       </div>
 
-      <div class="card buzzer-stage">
+      <div class="card buzzer-stage" id="player-buzzer-area">
         <div id="player-trial-banner" class="pill"
           style="display: none; background: rgba(255,152,0,0.28); border-color: #FFB74D;">
           🔥 暖身試玩模式（不計分）
@@ -462,6 +463,11 @@
         <div class="status-banner" id="player-buzzer-status">
           ⏸️ 等待主持人開放搶答
         </div>
+      </div>
+
+      <!-- 第二階段玩家互動區（Round 1 找碴提示 / Round 2 目擊證詞與鎖匠） -->
+      <div class="card" id="player-stage2-area" style="display: none; flex-direction: column; gap: 14px; flex: 1; justify-content: center; text-align: center;">
+        <div id="player-s2-content"></div>
       </div>
     </section>
 
@@ -533,13 +539,49 @@
         <button class="btn btn-purple" data-s1-cmd="s1_proof">🔨 公布解答與鐵證</button>
       </div>
 
-      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
-        <div class="label">📊 共鬥進度調整</div>
-        <div class="remote-grid">
-          <button class="btn btn-outline" id="btn-remote-prog-plus">+6% 進度</button>
-          <button class="btn btn-outline" id="btn-remote-prog-minus">-6% 進度</button>
-          <button class="btn btn-outline" id="btn-remote-prog-full">補滿 100%</button>
-          <button class="btn btn-outline" id="btn-remote-prog-reset">進度歸零</button>
+      <!-- 主持人專屬：第二階段遙控（依目前遊戲分頁順流程顯示） -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 10px; border-color: rgba(216, 166, 108, 0.55);">
+        <div class="label">🔍 第二階段遙控（請選目前關卡）</div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+          <button class="mini-btn" id="btn-remote-s2-tab-fg" data-s2-cmd="s2_fg_easy" style="padding:8px 4px;">① 座標尋寶</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-pd" data-s2-cmd="s2_pd_ori" style="padding:8px 4px;">② 照片找碴</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-r2" data-s2-cmd="s2_r2_start" style="padding:8px 4px;">③ 尋找真凶</button>
+        </div>
+
+        <!-- ① 座標尋寶 -->
+        <div id="remote-s2-panel-fg" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.82rem; color:var(--text-muted);">步驟 A：選擇難度</div>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_easy">Lv.1 4×4</button>
+            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_mid">Lv.2 8×8</button>
+            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_hard">Lv.3 10×10</button>
+          </div>
+          <div style="font-size:0.82rem; color:var(--text-muted);">步驟 B：搶答與遮罩順序</div>
+          <button class="btn btn-outline" data-s2-cmd="s2_mask_ready">🔔 1. 蓋上遮罩＋開放搶答</button>
+          <button class="btn btn-gold" data-s2-cmd="s2_mask_open">🎭 2. 揭開遮罩看圖答題</button>
+          <div class="remote-grid">
+            <button class="btn btn-red" data-s2-cmd="s2_mask_wrong">❌ 答錯蓋回</button>
+            <button class="btn btn-gold" data-s2-cmd="s2_complete">🎉 本關完成</button>
+          </div>
+        </div>
+
+        <!-- ② 家族照片找碴 -->
+        <div id="remote-s2-panel-pd" style="display:none; flex-direction:column; gap:8px;">
+          <button class="btn btn-outline" data-s2-cmd="s2_pd_ori">📷 1. 顯示原圖（記憶觀察）</button>
+          <button class="btn btn-gold" data-s2-cmd="s2_pd_p">🔍 2. 切換 P圖＋蓋上準備搶答</button>
+          <div class="remote-grid">
+            <button class="btn btn-outline" data-s2-cmd="s2_mask_ready">🔔 開放搶答</button>
+            <button class="btn btn-gold" data-s2-cmd="s2_mask_open">🎭 揭開遮罩</button>
+            <button class="btn btn-red" data-s2-cmd="s2_mask_wrong">❌ 答錯蓋回</button>
+            <button class="btn btn-gold" data-s2-cmd="s2_complete">🎉 本關完成</button>
+          </div>
+        </div>
+
+        <!-- ③ 尋找唯一真凶 -->
+        <div id="remote-s2-panel-r2" style="display:none; flex-direction:column; gap:8px;">
+          <button class="btn btn-purple" data-s2-cmd="s2_r2_start">🕵️ 1. 派發 5 條證詞至手機</button>
+          <button class="btn btn-gold" data-s2-cmd="s2_r2_verify">🔒 2. 鎖定並驗證唯一真凶</button>
+          <button class="btn btn-gold" data-s2-cmd="s2_guarantee">🎊 3. 第二階段結算（保底補滿 100%）</button>
         </div>
       </div>
 
@@ -763,6 +805,20 @@
           } else {
             cheatEl.textContent = "切換至「第一階段」後，此處將顯示目前題目與標準答案小抄。";
           }
+
+          // 同步手機遙控器第二階段分頁（只顯示目前遊戲的順流程按鈕）
+          const sub2 = (gameState.stage2 && gameState.stage2.subStage) || "findGrid";
+          const rpFg = document.getElementById("remote-s2-panel-fg");
+          const rpPd = document.getElementById("remote-s2-panel-pd");
+          const rpR2 = document.getElementById("remote-s2-panel-r2");
+          if (rpFg && rpPd && rpR2) {
+            rpFg.style.display = sub2 === "findGrid" ? "flex" : "none";
+            rpPd.style.display = sub2 === "photoDiff" ? "flex" : "none";
+            rpR2.style.display = sub2 === "round2" ? "flex" : "none";
+            document.getElementById("btn-remote-s2-tab-fg").style.background = sub2 === "findGrid" ? "rgba(216,166,108,0.35)" : "";
+            document.getElementById("btn-remote-s2-tab-pd").style.background = sub2 === "photoDiff" ? "rgba(216,166,108,0.35)" : "";
+            document.getElementById("btn-remote-s2-tab-r2").style.background = sub2 === "round2" ? "rgba(216,166,108,0.35)" : "";
+          }
           return;
         }
 
@@ -781,6 +837,57 @@
         document.getElementById("player-stage-pill").textContent = stageNames[gameState.stage] || "進行中";
         document.getElementById("player-coop-text").textContent = (gameState.coopProgress || 0) + "%";
         document.getElementById("player-trial-banner").style.display = gameState.isTrial ? "inline-block" : "none";
+
+        const buzzerArea = document.getElementById("player-buzzer-area");
+        const s2Area = document.getElementById("player-stage2-area");
+
+        if (gameState.stage === "stage2") {
+          const s2 = gameState.stage2 || {};
+          const s2Content = document.getElementById("player-s2-content");
+          const fallbackClues = (window.STAGE2_DATA && window.STAGE2_DATA.round2 && window.STAGE2_DATA.round2.clues) || [
+            "證詞 1：現場目擊者確定，真凶「沒有戴眼鏡」。",
+            "證詞 2：監視器拍到一抹紅色身影，真凶穿著「喜氣紅衣」。",
+            "證詞 3：真凶離開時，手上正「拿著紅包（或春聯）」。",
+            "證詞 4：目擊者看得很清楚，真凶「頭上沒有戴帽子」。",
+            "證詞 5：最後一條線索——真凶的編號「大於 2 號」！"
+          ];
+
+          if (s2.subStage === "round2") {
+            buzzerArea.style.display = "none";
+            s2Area.style.display = "flex";
+            const assign = s2.r2Assignments && s2.r2Assignments[playerId];
+            if (assign && assign.role === "locksmith") {
+              s2Content.innerHTML = `
+                <div style="font-size: 2.4rem;">🔑</div>
+                <div style="font-size: 1.45rem; font-weight: 900; color: var(--gold-light);">您是本局【鎖匠】！</div>
+                <p style="font-size: 1.05rem; color: var(--text-muted); line-height: 1.5; margin: 8px 0;">
+                  請聽大家唸出手機證詞，確認大螢幕只剩 1 位真凶後，點擊下方按鈕送出鎖定！
+                </p>
+                <button class="btn btn-gold" id="btn-player-locksmith-verify" style="margin-top: 8px;">🔒 送出鎖定唯一真凶</button>
+              `;
+              document.getElementById("btn-player-locksmith-verify").onclick = () => {
+                stateRef.update({ command: { type: "s2_r2_verify", ts: Date.now() } });
+                showToast("🔒 已送出鎖定請求！");
+              };
+            } else if (assign && assign.clues && assign.clues.length) {
+              const clueTexts = assign.clues.map((idx) => `<div style="background:rgba(216,166,108,0.16); border:2px solid var(--gold-main); border-radius:16px; padding:18px; font-size:1.35rem; font-weight:800; color:var(--gold-champagne); line-height:1.5;">${fallbackClues[idx] || ""}</div>`).join("");
+              s2Content.innerHTML = `
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--gold-light);">🕵️ 您的專屬目擊證詞（請唸給隊友聽）</div>
+                ${clueTexts}
+              `;
+            } else {
+              s2Content.innerHTML = `<div style="font-size:1.2rem; color:var(--text-muted);">🕵️ 尋找唯一真凶進行中，請與隊友一起看大螢幕討論！</div>`;
+            }
+            return;
+          }
+
+          // findGrid 或 photoDiff：全員皆可使用團體搶答按鈕！
+          s2Area.style.display = "none";
+          buzzerArea.style.display = "flex";
+        } else {
+          buzzerArea.style.display = "flex";
+          s2Area.style.display = "none";
+        }
 
         // 搶答按鈕與狀態
         const btnBuzz = document.getElementById("btn-buzz");
@@ -1014,6 +1121,13 @@
         };
       });
 
+      document.querySelectorAll("[data-s2-cmd]").forEach((btn) => {
+        btn.onclick = () => {
+          const cmd = btn.getAttribute("data-s2-cmd");
+          stateRef.update({ command: { type: cmd, ts: Date.now() } });
+        };
+      });
+
       document.getElementById("btn-remote-lottery").onclick = () => {
         const contestants = Object.values(allPlayers).filter((p) => !p.isHost);
         if (contestants.length < 2) {
@@ -1022,23 +1136,6 @@
         }
         stateRef.update({ command: { type: "start_lottery", ts: Date.now() } });
         showToast("🎰 已通知大螢幕啟動樂透分隊！");
-      };
-
-      document.getElementById("btn-remote-prog-plus").onclick = () => {
-        stateRef.update({ coopProgress: Math.min(100, (gameState.coopProgress || 0) + 6) });
-      };
-
-      document.getElementById("btn-remote-prog-minus").onclick = () => {
-        stateRef.update({ coopProgress: Math.max(0, (gameState.coopProgress || 0) - 6) });
-      };
-
-      document.getElementById("btn-remote-prog-full").onclick = () => {
-        stateRef.update({ coopProgress: 100 });
-        showToast("🎉 共鬥進度已補滿 100%");
-      };
-
-      document.getElementById("btn-remote-prog-reset").onclick = () => {
-        stateRef.update({ coopProgress: 0 });
       };
 
       document.getElementById("btn-remote-reset-all").onclick = () => {

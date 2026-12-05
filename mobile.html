@@ -596,6 +596,15 @@
     </section>
   </div>
 
+  <!-- 搶答 3 秒倒數彈窗（玩家手機同步顯示） -->
+  <div class="modal-backdrop" id="mobile-countdown-overlay" style="z-index: 120;">
+    <div class="modal-box" style="max-width: 300px; border-width: 3px; padding: 32px 24px;">
+      <div style="font-size: 1.25rem; font-weight: 800; color: var(--gold-light);">⏱️ 準備搶答！</div>
+      <div id="mobile-countdown-num" style="font-size: 7rem; font-weight: 900; line-height: 1; color: #FF5252; text-shadow: 0 0 30px rgba(255, 82, 82, 0.85);">3</div>
+      <div style="font-size: 0.95rem; color: var(--text-muted);">倒數結束後立刻點擊搶答！</div>
+    </div>
+  </div>
+
   <!-- 內建 Modal -->
   <div class="modal-backdrop" id="mobile-modal">
     <div class="modal-box">
@@ -894,13 +903,30 @@
         const statusBox = document.getElementById("player-buzzer-status");
         const buzzer = gameState.buzzer || { status: "idle" };
         const isStageLocked = !!(gameState.stage === "stage1" && gameState.stage1 && gameState.stage1.lockedPlayers && gameState.stage1.lockedPlayers[playerId]);
+        const mCdOverlay = document.getElementById("mobile-countdown-overlay");
+        const mCdNum = document.getElementById("mobile-countdown-num");
+
+        if (buzzer.status === "countdown" && !isStageLocked) {
+          mCdNum.textContent = buzzer.count || 3;
+          mCdOverlay.classList.add("show");
+          btnBuzz.disabled = true;
+          btnBuzz.textContent = `預備 ${buzzer.count || 3}`;
+          btnBuzz.classList.remove("open-pulse");
+          statusBox.className = "status-banner";
+          statusBox.textContent = `⏱️ 倒數 ${buzzer.count || 3} 秒，準備搶答！`;
+        } else {
+          mCdOverlay.classList.remove("show");
+        }
 
         if (isStageLocked) {
+          mCdOverlay.classList.remove("show");
           btnBuzz.disabled = true;
           btnBuzz.textContent = "本輪已猜過";
           btnBuzz.classList.remove("open-pulse");
           statusBox.className = "status-banner lose";
           statusBox.textContent = "🔒 本提示階段已猜錯，等待下一個提示自動解鎖";
+        } else if (buzzer.status === "countdown") {
+          // 已於上方處理倒數顯示
         } else if (buzzer.status === "open") {
           btnBuzz.disabled = false;
           btnBuzz.textContent = "搶答！";
@@ -1077,7 +1103,7 @@
       };
 
       document.getElementById("btn-remote-open-buzzer").onclick = () => {
-        buzzerRef.set({ status: "open", winnerId: null, timestamp: Date.now() });
+        stateRef.update({ command: { type: "open_buzzer", ts: Date.now() } });
       };
 
       document.getElementById("btn-remote-reset-buzzer").onclick = () => {
@@ -1111,7 +1137,7 @@
         } else {
           showToast("❌ 已重新開放搶答");
         }
-        buzzerRef.set({ status: "open", winnerId: null, timestamp: Date.now() });
+        stateRef.update({ command: { type: "open_buzzer", ts: Date.now() } });
       };
 
       document.querySelectorAll("[data-s1-cmd]").forEach((btn) => {

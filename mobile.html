@@ -556,7 +556,7 @@
         <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
           <button class="mini-btn" id="btn-remote-s2-tab-pd" data-s2-cmd="s2_pd_ori" style="padding:8px 4px;">①
             照片找碴</button>
-          <button class="mini-btn" id="btn-remote-s2-tab-cn" data-s2-cmd="s2_cn_start" style="padding:8px 4px;">②
+          <button class="mini-btn" id="btn-remote-s2-tab-cn" data-s2-cmd="s2_cn_tab" style="padding:8px 4px;">②
             機密代號</button>
           <button class="mini-btn" id="btn-remote-s2-tab-gp" data-s2-cmd="s2_gp_start" style="padding:8px 4px;">③
             接力畫畫</button>
@@ -582,6 +582,8 @@
           </div>
           <button class="btn btn-gold" data-s2-cmd="s2_cn_start">🕵️ 1. 新局開局（隨機 25 詞）</button>
           <button class="btn btn-outline" data-s2-cmd="s2_cn_turn">🔄 2. 手動換隊回合</button>
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">👆 遙控翻牌（點字詞即在大螢幕翻開）：</div>
+          <div id="remote-cn-grid" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;"></div>
         </div>
 
         <!-- ⑤ 接力畫畫（天才衝衝衝） -->
@@ -862,6 +864,26 @@
             const rtGp = document.getElementById("btn-remote-s2-tab-gp");
             if (rtCn) rtCn.style.background = sub2 === "codenames" ? "rgba(216,166,108,0.35)" : "";
             if (rtGp) rtGp.style.background = sub2 === "gartic" ? "rgba(216,166,108,0.35)" : "";
+            const rCnGrid = document.getElementById("remote-cn-grid");
+            if (rCnGrid && sub2 === "codenames") {
+              const cn = (gameState.stage2 && gameState.stage2.cn) || {};
+              if (!cn.started || !cn.cards || !cn.cards.length) {
+                rCnGrid.innerHTML = `<div style="grid-column:1/-1; font-size:0.85rem; color:var(--text-muted); text-align:center; padding:8px;">尚未開局，請先說明玩法或按「1. 新局開局」</div>`;
+              } else {
+                rCnGrid.innerHTML = cn.cards.map((c, idx) => {
+                  const bg = !c.revealed ? "rgba(44,37,32,0.9)" : c.type === "red" ? "#C62828" : c.type === "gold" ? "#D4AF37" : c.type === "bomb" ? "#212121" : "#6D5D4B";
+                  const fg = c.revealed && c.type === "gold" ? "#2A0806" : "#FFF";
+                  const op = c.revealed ? "0.4" : "1";
+                  return `<button class="mini-btn" data-cn-flip="${idx}" ${c.revealed || cn.winner ? "disabled" : ""} style="background:${bg}; color:${fg}; opacity:${op}; padding:7px 2px; font-size:0.74rem; font-weight:800; line-height:1.15;">${c.revealed && c.type === "bomb" ? "💣" : ""}${c.word}</button>`;
+                }).join("");
+                rCnGrid.querySelectorAll("[data-cn-flip]").forEach((b) => {
+                  b.onclick = () => {
+                    const idx = Number(b.getAttribute("data-cn-flip"));
+                    stateRef.update({ command: { type: "s2_cn_flip", idx, ts: Date.now() } });
+                  };
+                });
+              }
+            }
           }
           return;
         }
@@ -894,6 +916,14 @@
             buzzerArea.style.display = "none";
             s2Area.style.display = "flex";
             const cn = s2.cn || { cards: [], turn: "red" };
+            if (!cn.started || !cn.cards || !cn.cards.length) {
+              s2Content.innerHTML = `
+                <div style="font-size:2.4rem;">🕵️</div>
+                <div style="font-size:1.3rem; font-weight:900; color:var(--gold-light);">機密代號準備中</div>
+                <div style="font-size:0.95rem; color:var(--text-muted); margin-top:6px;">請先看大螢幕「玩法說明」，等主持人開新局後再看手機！</div>
+              `;
+              return;
+            }
             const isRedLeader = cn.redLeaderId === playerId;
             const isGoldLeader = cn.goldLeaderId === playerId;
             if (isRedLeader || isGoldLeader) {

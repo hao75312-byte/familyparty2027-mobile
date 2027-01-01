@@ -450,8 +450,7 @@
 
       <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;">
         <span class="pill" id="player-stage-pill">報到大廳</span>
-        <span style="font-size: 0.95rem; color: var(--gold-light);">共鬥進度：<strong
-            id="player-coop-text">0%</strong></span>
+        <span style="font-size: 0.9rem; color: var(--text-muted);">🧧 2027 除夕家族派對</span>
       </div>
 
       <div class="card buzzer-stage" id="player-buzzer-area">
@@ -485,7 +484,7 @@
           <div>
             <div style="font-size: 1.15rem; font-weight: 800; color: #EA80FC;">主持人手機遙控器</div>
             <div style="font-size: 0.9rem; color: var(--text-muted);">
-              階段：<strong id="host-stage-text">報到大廳</strong> ｜ 共鬥：<strong id="host-coop-text">0%</strong>
+              目前階段：<strong id="host-stage-text">報到大廳</strong>
             </div>
           </div>
         </div>
@@ -759,7 +758,6 @@
           vHost.style.display = "flex";
           document.getElementById("host-char-display").textContent = me.char;
           document.getElementById("host-stage-text").textContent = stageNames[gameState.stage] || gameState.stage;
-          document.getElementById("host-coop-text").textContent = (gameState.coopProgress || 0) + "%";
           document.getElementById("btn-remote-trial").textContent = `試玩：${gameState.isTrial ? "開" : "關"}`;
 
           const buzzer = gameState.buzzer || {};
@@ -901,7 +899,6 @@
           me.team === "red" ? "🔴 吉祥紅隊" : me.team === "gold" ? "🟡 如意金隊" : "⏳ 等待樂透分隊";
 
         document.getElementById("player-stage-pill").textContent = stageNames[gameState.stage] || "進行中";
-        document.getElementById("player-coop-text").textContent = (gameState.coopProgress || 0) + "%";
         document.getElementById("player-trial-banner").style.display = gameState.isTrial ? "inline-block" : "none";
 
         const buzzerArea = document.getElementById("player-buzzer-area");
@@ -1174,6 +1171,23 @@
           // findGrid 或 photoDiff：全員皆可使用團體搶答按鈕！
           s2Area.style.display = "none";
           buzzerArea.style.display = "flex";
+        } else if (gameState.stage === "stage3") {
+          buzzerArea.style.display = "none";
+          s2Area.style.display = "flex";
+          const base = (cfg.prizes && cfg.prizes.baseLuckMoney) || 100;
+          const pool = (cfg.prizes && cfg.prizes.performancePool) || [250, 180, 120, 70, 70, 70, 30, 30, 30, 30, 20];
+          const sorted = Object.values(allPlayers).sort((a, b) => (b.score || 0) - (a.score || 0));
+          const myIdx = sorted.findIndex((p) => p.id === playerId);
+          const myPrize = base + (myIdx >= 0 ? (pool[myIdx] || 0) : 0);
+          document.getElementById("player-s2-content").innerHTML = `
+            <div style="font-size:3.2rem;">🧧🎉</div>
+            <div style="font-size:1.35rem; font-weight:900; color:var(--gold-light);">新春紅包結算！</div>
+            <div style="font-size:1.1rem; color:#FFF; margin-top:4px;">目前第 <strong>${myIdx + 1}</strong> 名 ・ 總積分 <strong>${me.score || 0}</strong> 分</div>
+            <div style="font-size:2.1rem; font-weight:900; color:#FFE082; background:rgba(216,166,108,0.2); border:2px solid var(--gold-main); border-radius:14px; padding:12px 18px; margin-top:8px;">
+              恭喜獲得 NT$ ${myPrize}
+            </div>
+          `;
+          return;
         } else {
           buzzerArea.style.display = "flex";
           s2Area.style.display = "none";

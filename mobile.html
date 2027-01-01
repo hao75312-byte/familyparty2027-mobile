@@ -521,7 +521,7 @@
           <div id="remote-winner-name"
             style="text-align: center; font-size: 1.25rem; font-weight: 900; color: #FFD54F;"></div>
           <div class="remote-grid">
-            <button class="btn btn-gold" id="btn-remote-correct">✅ 答對 (+2分)</button>
+            <button class="btn btn-gold" id="btn-remote-correct">✅ 答對 (+10分)</button>
             <button class="btn btn-red" id="btn-remote-wrong">❌ 答錯重搶</button>
           </div>
         </div>
@@ -531,6 +531,11 @@
       <div class="card" id="remote-s1-card"
         style="display: flex; flex-direction: column; gap: 10px; border-color: rgba(234, 128, 252, 0.45);">
         <div class="label" style="color: #EA80FC;">🔒 第一階段順流程遙控與答案小抄</div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+          <button class="mini-btn" id="btn-remote-s1-q0" data-s1-cmd="s1_q0" style="padding:8px 4px;">0. 暖身試玩</button>
+          <button class="mini-btn" id="btn-remote-s1-q1" data-s1-cmd="s1_q1" style="padding:8px 4px;">1. 倒轉影片</button>
+          <button class="mini-btn" id="btn-remote-s1-q2" data-s1-cmd="s1_q2" style="padding:8px 4px;">2. 圓餅圖</button>
+        </div>
         <div class="remote-grid">
           <button class="btn btn-outline" data-s1-cmd="s1_prev">⬅️ 上一題</button>
           <button class="btn btn-outline" data-s1-cmd="s1_next">➡️ 下一題</button>
@@ -550,40 +555,16 @@
         style="display: flex; flex-direction: column; gap: 10px; border-color: rgba(216, 166, 108, 0.55);">
         <div class="label">🔍 第二階段遙控（請選目前關卡）</div>
         <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
-          <button class="mini-btn" id="btn-remote-s2-tab-fg" data-s2-cmd="s2_fg_easy" style="padding:8px 4px;">①
-            座標尋寶</button>
-          <button class="mini-btn" id="btn-remote-s2-tab-pd" data-s2-cmd="s2_pd_ori" style="padding:8px 4px;">②
+          <button class="mini-btn" id="btn-remote-s2-tab-pd" data-s2-cmd="s2_pd_ori" style="padding:8px 4px;">①
             照片找碴</button>
-          <button class="mini-btn" id="btn-remote-s2-tab-r2" data-s2-cmd="s2_r2_start" style="padding:8px 4px;">③
-            尋找真凶</button>
-          <button class="mini-btn" id="btn-remote-s2-tab-cn" data-s2-cmd="s2_cn_start" style="padding:8px 4px;">④
+          <button class="mini-btn" id="btn-remote-s2-tab-cn" data-s2-cmd="s2_cn_start" style="padding:8px 4px;">②
             機密代號</button>
-          <button class="mini-btn" id="btn-remote-s2-tab-gp" data-s2-cmd="s2_gp_start" style="padding:8px 4px;">⑤
-            畫畫接龍</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-gp" data-s2-cmd="s2_gp_start" style="padding:8px 4px;">③
+            接力畫畫</button>
         </div>
 
-        <!-- ① 座標尋寶 -->
-        <div id="remote-s2-panel-fg" style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.82rem; color:var(--text-muted);">步驟 A：選擇難度</div>
-          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
-            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_easy">Lv.1
-              4×4</button>
-            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_mid">Lv.2
-              8×8</button>
-            <button class="btn btn-outline" style="padding:10px 4px; font-size:0.9rem;" data-s2-cmd="s2_fg_hard">Lv.3
-              10×10</button>
-          </div>
-          <div style="font-size:0.82rem; color:var(--text-muted);">步驟 B：搶答與遮罩順序</div>
-          <button class="btn btn-outline" data-s2-cmd="s2_mask_ready">🔔 1. 蓋上遮罩＋開放搶答</button>
-          <button class="btn btn-gold" data-s2-cmd="s2_mask_open">🎭 2. 揭開遮罩看圖答題</button>
-          <div class="remote-grid">
-            <button class="btn btn-red" data-s2-cmd="s2_mask_wrong">❌ 答錯蓋回</button>
-            <button class="btn btn-gold" data-s2-cmd="s2_complete">🎉 本關完成</button>
-          </div>
-        </div>
-
-        <!-- ② 家族照片找碴 -->
-        <div id="remote-s2-panel-pd" style="display:none; flex-direction:column; gap:8px;">
+        <!-- ① 家族照片找碴 -->
+        <div id="remote-s2-panel-pd" style="display:flex; flex-direction:column; gap:8px;">
           <button class="btn btn-outline" data-s2-cmd="s2_pd_ori">📷 1. 顯示原圖（記憶觀察）</button>
           <button class="btn btn-gold" data-s2-cmd="s2_pd_p">🔍 2. 切換 P圖＋蓋上準備搶答</button>
           <div class="remote-grid">
@@ -594,14 +575,7 @@
           </div>
         </div>
 
-        <!-- ③ 尋找唯一真凶 -->
-        <div id="remote-s2-panel-r2" style="display:none; flex-direction:column; gap:8px;">
-          <button class="btn btn-purple" data-s2-cmd="s2_r2_start">🕵️ 1. 派發 5 條證詞至手機</button>
-          <button class="btn btn-gold" data-s2-cmd="s2_r2_verify">🔒 2. 鎖定並驗證唯一真凶</button>
-          <button class="btn btn-gold" data-s2-cmd="s2_guarantee">🎊 3. 第二階段結算（保底補滿 100%）</button>
-        </div>
-
-        <!-- ④ 機密代號 -->
+        <!-- ③ 機密代號 -->
         <div id="remote-s2-panel-cn" style="display:none; flex-direction:column; gap:8px;">
           <button class="btn btn-gold" data-s2-cmd="s2_cn_start">🕵️ 1. 新局開局（隨機 25 詞）</button>
           <button class="btn btn-outline" data-s2-cmd="s2_cn_turn">🔄 2. 手動換隊回合</button>
@@ -613,7 +587,7 @@
           <button class="btn btn-gold" data-s2-cmd="s2_gp_draw">🟡 2. 金隊開始接力畫畫</button>
           <button class="btn btn-outline" data-s2-cmd="s2_gp_guess">🎲 換一題重開本隊</button>
           <div class="remote-grid">
-            <button class="btn btn-gold" data-s2-cmd="s2_gp_prev">✅ 猜對 (+500分)</button>
+            <button class="btn btn-gold" data-s2-cmd="s2_gp_prev">✅ 猜對 (+10分)</button>
             <button class="btn btn-red" data-s2-cmd="s2_gp_next">❌ 猜錯／揭曉</button>
           </div>
         </div>
@@ -839,8 +813,10 @@
 
           // 依目前階段自動顯示對應遙控卡片，避免畫面冗長
           const st = gameState.stage || "lobby";
+          const sub2 = (gameState.stage2 && gameState.stage2.subStage) || "photoDiff";
           document.getElementById("btn-remote-lottery").style.display = (st === "lobby" || st === "lottery") ? "inline-flex" : "none";
-          document.getElementById("remote-buzzer-card").style.display = (st === "stage1" || st === "stage2") ? "flex" : "none";
+          document.getElementById("remote-buzzer-card").style.display = (st === "stage1" || (st === "stage2" && sub2 === "photoDiff")) ? "flex" : "none";
+          document.getElementById("btn-remote-trial").style.display = st === "stage1" ? "inline-flex" : "none";
           document.getElementById("remote-s1-card").style.display = st === "stage1" ? "flex" : "none";
           document.getElementById("remote-s2-card").style.display = st === "stage2" ? "flex" : "none";
           document.querySelectorAll("[data-remote-stage]").forEach((b) => {
@@ -858,26 +834,23 @@
               <div style="margin-top:4px; color:#A5D6A7; font-weight:800;">✅ 答案小抄：${meta.answer}</div>
               <div style="margin-top:4px; font-size:0.82rem;">目前進度：${phaseLabel} ｜ 已開提示：${meta.hintCount}/${meta.totalHints}</div>
             `;
+            [0, 1, 2].forEach((qi) => {
+              const btnQ = document.getElementById(`btn-remote-s1-q${qi}`);
+              if (btnQ) btnQ.style.background = meta.qIndex === qi ? "rgba(216,166,108,0.35)" : "";
+            });
           } else {
             cheatEl.textContent = "切換至「第一階段」後，此處將顯示目前題目與標準答案小抄。";
           }
 
           // 同步手機遙控器第二階段分頁（只顯示目前遊戲的順流程按鈕）
-          const sub2 = (gameState.stage2 && gameState.stage2.subStage) || "findGrid";
-          const rpFg = document.getElementById("remote-s2-panel-fg");
           const rpPd = document.getElementById("remote-s2-panel-pd");
-          const rpR2 = document.getElementById("remote-s2-panel-r2");
           const rpCn = document.getElementById("remote-s2-panel-cn");
           const rpGp = document.getElementById("remote-s2-panel-gp");
-          if (rpFg && rpPd && rpR2) {
-            rpFg.style.display = sub2 === "findGrid" ? "flex" : "none";
+          if (rpPd) {
             rpPd.style.display = sub2 === "photoDiff" ? "flex" : "none";
-            rpR2.style.display = sub2 === "round2" ? "flex" : "none";
             if (rpCn) rpCn.style.display = sub2 === "codenames" ? "flex" : "none";
             if (rpGp) rpGp.style.display = sub2 === "gartic" ? "flex" : "none";
-            document.getElementById("btn-remote-s2-tab-fg").style.background = sub2 === "findGrid" ? "rgba(216,166,108,0.35)" : "";
             document.getElementById("btn-remote-s2-tab-pd").style.background = sub2 === "photoDiff" ? "rgba(216,166,108,0.35)" : "";
-            document.getElementById("btn-remote-s2-tab-r2").style.background = sub2 === "round2" ? "rgba(216,166,108,0.35)" : "";
             const rtCn = document.getElementById("btn-remote-s2-tab-cn");
             const rtGp = document.getElementById("btn-remote-s2-tab-gp");
             if (rtCn) rtCn.style.background = sub2 === "codenames" ? "rgba(216,166,108,0.35)" : "";
@@ -908,42 +881,6 @@
         if (gameState.stage === "stage2") {
           const s2 = gameState.stage2 || {};
           const s2Content = document.getElementById("player-s2-content");
-          const fallbackClues = (window.STAGE2_DATA && window.STAGE2_DATA.round2 && window.STAGE2_DATA.round2.clues) || [
-            "證詞 1：現場目擊者確定，真凶「沒有戴眼鏡」。",
-            "證詞 2：監視器拍到一抹紅色身影，真凶穿著「喜氣紅衣」。",
-            "證詞 3：真凶離開時，手上正「拿著紅包（或春聯）」。",
-            "證詞 4：目擊者看得很清楚，真凶「頭上沒有戴帽子」。",
-            "證詞 5：最後一條線索——真凶的編號「大於 2 號」！"
-          ];
-
-          if (s2.subStage === "round2") {
-            buzzerArea.style.display = "none";
-            s2Area.style.display = "flex";
-            const assign = s2.r2Assignments && s2.r2Assignments[playerId];
-            if (assign && assign.role === "locksmith") {
-              s2Content.innerHTML = `
-                <div style="font-size: 2.4rem;">🔑</div>
-                <div style="font-size: 1.45rem; font-weight: 900; color: var(--gold-light);">您是本局【鎖匠】！</div>
-                <p style="font-size: 1.05rem; color: var(--text-muted); line-height: 1.5; margin: 8px 0;">
-                  請聽大家唸出手機證詞，確認大螢幕只剩 1 位真凶後，點擊下方按鈕送出鎖定！
-                </p>
-                <button class="btn btn-gold" id="btn-player-locksmith-verify" style="margin-top: 8px;">🔒 送出鎖定唯一真凶</button>
-              `;
-              document.getElementById("btn-player-locksmith-verify").onclick = () => {
-                stateRef.update({ command: { type: "s2_r2_verify", ts: Date.now() } });
-                showToast("🔒 已送出鎖定請求！");
-              };
-            } else if (assign && assign.clues && assign.clues.length) {
-              const clueTexts = assign.clues.map((idx) => `<div style="background:rgba(216,166,108,0.16); border:2px solid var(--gold-main); border-radius:16px; padding:18px; font-size:1.35rem; font-weight:800; color:var(--gold-champagne); line-height:1.5;">${fallbackClues[idx] || ""}</div>`).join("");
-              s2Content.innerHTML = `
-                <div style="font-size: 1.15rem; font-weight: 800; color: var(--gold-light);">🕵️ 您的專屬目擊證詞（請唸給隊友聽）</div>
-                ${clueTexts}
-              `;
-            } else {
-              s2Content.innerHTML = `<div style="font-size:1.2rem; color:var(--text-muted);">🕵️ 尋找唯一真凶進行中，請與隊友一起看大螢幕討論！</div>`;
-            }
-            return;
-          }
 
           if (s2.subStage === "codenames") {
             window._lastGpRenderKey = "";
@@ -993,7 +930,7 @@
               s2Content.innerHTML = `
                 <div style="font-size:2.4rem;">${rd.winner === "win" ? "🎉" : "⏰"}</div>
                 <div style="font-size:1.3rem; font-weight:900; color:var(--gold-light);">本局答案：${rd.prompt || ""}</div>
-                <div style="font-size:0.95rem; color:var(--text-muted);">${rd.winner === "win" ? "恭喜猜對！全隊 +500 分" : "請看大螢幕回顧接力畫作！"}</div>
+                <div style="font-size:0.95rem; color:var(--text-muted);">${rd.winner === "win" ? "恭喜猜對！全隊 +10 分" : "請看大螢幕回顧接力畫作！"}</div>
               `;
               return;
             }
@@ -1400,7 +1337,13 @@
               if (allPlayers[pid].isHost) playersRef.child(`${pid}/score`).set(avg);
             });
           }
-          stateRef.update({ stage: nextStage });
+          const updates = { stage: nextStage };
+          if (nextStage === "stage1" && !gameState.stage1) {
+            updates.command = { type: "s1_q0", ts: Date.now() };
+          } else if (nextStage === "stage2" && !gameState.stage2) {
+            updates.command = { type: "s2_pd_ori", ts: Date.now() };
+          }
+          stateRef.update(updates);
           showToast(`已切換至：${stageNames[nextStage] || nextStage}`);
         };
       });

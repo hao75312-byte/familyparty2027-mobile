@@ -576,12 +576,20 @@
 
         <!-- ③ 機密代號 -->
         <div id="remote-s2-panel-cn" style="display:none; flex-direction:column; gap:8px;">
+          <div class="remote-grid">
+            <button class="btn btn-outline" data-s2-cmd="s2_cn_help">📖 玩法說明</button>
+            <button class="btn btn-outline" data-s2-cmd="s2_help_close">✖️ 關閉說明</button>
+          </div>
           <button class="btn btn-gold" data-s2-cmd="s2_cn_start">🕵️ 1. 新局開局（隨機 25 詞）</button>
           <button class="btn btn-outline" data-s2-cmd="s2_cn_turn">🔄 2. 手動換隊回合</button>
         </div>
 
         <!-- ⑤ 接力畫畫（天才衝衝衝） -->
         <div id="remote-s2-panel-gp" style="display:none; flex-direction:column; gap:8px;">
+          <div class="remote-grid">
+            <button class="btn btn-outline" data-s2-cmd="s2_gp_help">📖 玩法說明</button>
+            <button class="btn btn-outline" data-s2-cmd="s2_help_close">✖️ 關閉說明</button>
+          </div>
           <button class="btn btn-red" data-s2-cmd="s2_gp_start">🔴 1. 紅隊開始接力畫畫</button>
           <button class="btn btn-gold" data-s2-cmd="s2_gp_draw">🟡 2. 金隊開始接力畫畫</button>
           <button class="btn btn-outline" data-s2-cmd="s2_gp_guess">🎲 換一題重開本隊</button>

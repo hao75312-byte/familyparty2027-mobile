@@ -22,17 +22,15 @@ window.GAME_CONFIG = {
   // 3. 預設手機端公開網址 (可在大螢幕大廳介面動態修改並記住於 localStorage)
   defaultMobileUrl: "https://hao75312-byte.github.io/familyparty2027-mobile/mobile.html",
 
-  // 4. 2,000 元精確獎金分配模型 (11 人人人有獎)
+  // 4. 2,000 元動態獎金分配模型（排除主持人，依實際參賽人數 N 動態分配）
   prizes: {
-    baseLuckMoney: 100, // 保底開運金：每人 100 元 × 11 人 = 1,100 元
-    // 績效獎金池：共 900 元，依總積分第 1 ~ 11 名排序分配
-    performancePool: [250, 180, 120, 70, 70, 70, 30, 30, 30, 30, 20],
-    totalExpectedPlayers: 11 // 10 位參賽者 + 1 位主持人
+    totalBudget: 2000,
+    baseLuckMoney: 100 // 保底開運金：每人 100 元（餘額依名次權重以 10 元為單位分完）
   },
 
   // 5. 第一階段給分與進度規範
   scoring: {
-    stage1CorrectPoints: 2,
+    stage1CorrectPoints: 10,
     stage1ProgressDelta: 6 // 進度條 +6%
   },
 

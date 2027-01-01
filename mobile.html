@@ -601,6 +601,13 @@
         </div>
       </div>
 
+      <!-- 主持人專屬：第三階段走梯子開獎遙控 -->
+      <div class="card" id="remote-s3-card" style="display: none; flex-direction: column; gap: 10px; border-color: rgba(216, 166, 108, 0.55);">
+        <div class="label">🪜 第三階段：走梯子紅包開獎遙控</div>
+        <button class="btn btn-gold" data-s2-cmd="s3_open_all">🎉 一鍵全部開獎（依序發射）</button>
+        <button class="btn btn-outline" data-s2-cmd="s3_reset">🔄 重新洗牌梯子</button>
+      </div>
+
       <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
         <div class="label">👥 玩家管理（調分 / 移除誤登）</div>
         <div id="remote-players-list" style="display: flex; flex-direction: column; gap: 6px;">
@@ -826,6 +833,7 @@
           document.getElementById("btn-remote-trial").style.display = st === "stage1" ? "inline-flex" : "none";
           document.getElementById("remote-s1-card").style.display = st === "stage1" ? "flex" : "none";
           document.getElementById("remote-s2-card").style.display = st === "stage2" ? "flex" : "none";
+          document.getElementById("remote-s3-card").style.display = st === "stage3" ? "flex" : "none";
           document.querySelectorAll("[data-remote-stage]").forEach((b) => {
             b.style.background = b.getAttribute("data-remote-stage") === st ? "rgba(216,166,108,0.35)" : "";
           });
@@ -1174,32 +1182,39 @@
         } else if (gameState.stage === "stage3") {
           buzzerArea.style.display = "none";
           s2Area.style.display = "flex";
-          const totalBudget = (cfg.prizes && cfg.prizes.totalBudget) || 2000;
-          const baseTarget = (cfg.prizes && cfg.prizes.baseLuckMoney) || 100;
-          const sorted = Object.values(allPlayers)
-            .filter((p) => !p.isHost)
-            .sort((a, b) => (b.score || 0) - (a.score || 0));
-          const n = sorted.length || 1;
-          const base = Math.min(baseTarget, Math.floor(totalBudget / n / 10) * 10);
-          const perfBudget = Math.max(0, totalBudget - base * n);
-          const perfUnits = Math.floor(perfBudget / 10);
-          const weights = sorted.map((_, i) => (n - i) * (n - i));
-          const sumW = weights.reduce((s, w) => s + w, 0) || 1;
-          const perfList = weights.map((w) => Math.floor((perfUnits * w) / sumW) * 10);
-          let remUnits = perfUnits - perfList.reduce((s, v) => s + v / 10, 0);
-          for (let i = 0; remUnits > 0 && i < n; i++, remUnits--) {
-            perfList[i] += 10;
+          const s3 = gameState.stage3 || {};
+          const opened = s3.opened || {};
+          const ladder = s3.ladder || {};
+          const myInfo = (ladder.topPlayers || []).find((p) => p.id === playerId);
+          const isOpened = !!opened[playerId];
+          const s2Content = document.getElementById("player-s2-content");
+          if (!isOpened) {
+            s2Content.innerHTML = `
+              <div style="font-size:1.25rem; font-weight:900; color:var(--gold-light);">🪜 走梯子開紅包啦！</div>
+              <div style="font-size:0.95rem; color:var(--text-muted); margin:6px 0 14px;">點擊下方紅包，大螢幕就會從你的名字發射淺藍發光線揭曉獎金！</div>
+              <button id="btn-s3-open-mine" style="width:160px; height:200px; margin:0 auto; border-radius:18px; background:linear-gradient(160deg, #E53935, #8E0000); border:3px solid #FFD54F; color:#FFE082; font-size:1.2rem; font-weight:900; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; box-shadow:0 0 26px rgba(255,213,79,0.5);">
+                <span style="font-size:3rem;">🧧</span>
+                <span>點我拆開！</span>
+              </button>
+            `;
+            document.getElementById("btn-s3-open-mine").onclick = () => {
+              stateRef.child(`stage3/opened/${playerId}`).set(Date.now());
+              if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+              showToast("✨ 已拆開！快看大螢幕你的發光線！");
+            };
+          } else {
+            const rank = myInfo ? myInfo.rank : "-";
+            const prize = myInfo ? myInfo.prize : 100;
+            const score = myInfo ? myInfo.score : (me.score || 0);
+            s2Content.innerHTML = `
+              <div style="font-size:3.2rem;">🧧🎉</div>
+              <div style="font-size:1.35rem; font-weight:900; color:var(--gold-light);">新春紅包已拆開！</div>
+              <div style="font-size:1.1rem; color:#FFF; margin-top:4px;">第 <strong>${rank}</strong> 名 ・ 總積分 <strong>${score}</strong> 分</div>
+              <div style="font-size:2.1rem; font-weight:900; color:#FFE082; background:rgba(216,166,108,0.2); border:2px solid var(--gold-main); border-radius:14px; padding:12px 18px; margin-top:8px;">
+                恭喜獲得 NT$ ${prize}
+              </div>
+            `;
           }
-          const myIdx = sorted.findIndex((p) => p.id === playerId);
-          const myPrize = base + (myIdx >= 0 ? (perfList[myIdx] || 0) : 0);
-          document.getElementById("player-s2-content").innerHTML = `
-            <div style="font-size:3.2rem;">🧧🎉</div>
-            <div style="font-size:1.35rem; font-weight:900; color:var(--gold-light);">新春紅包結算！</div>
-            <div style="font-size:1.1rem; color:#FFF; margin-top:4px;">目前第 <strong>${myIdx + 1}</strong> 名 ・ 總積分 <strong>${me.score || 0}</strong> 分</div>
-            <div style="font-size:2.1rem; font-weight:900; color:#FFE082; background:rgba(216,166,108,0.2); border:2px solid var(--gold-main); border-radius:14px; padding:12px 18px; margin-top:8px;">
-              恭喜獲得 NT$ ${myPrize}
-            </div>
-          `;
           return;
         } else {
           buzzerArea.style.display = "flex";

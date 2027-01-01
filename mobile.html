@@ -556,6 +556,10 @@
             照片找碴</button>
           <button class="mini-btn" id="btn-remote-s2-tab-r2" data-s2-cmd="s2_r2_start" style="padding:8px 4px;">③
             尋找真凶</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-cn" data-s2-cmd="s2_cn_start" style="padding:8px 4px;">④
+            機密代號</button>
+          <button class="mini-btn" id="btn-remote-s2-tab-gp" data-s2-cmd="s2_gp_start" style="padding:8px 4px;">⑤
+            畫畫接龍</button>
         </div>
 
         <!-- ① 座標尋寶 -->
@@ -595,6 +599,23 @@
           <button class="btn btn-purple" data-s2-cmd="s2_r2_start">🕵️ 1. 派發 5 條證詞至手機</button>
           <button class="btn btn-gold" data-s2-cmd="s2_r2_verify">🔒 2. 鎖定並驗證唯一真凶</button>
           <button class="btn btn-gold" data-s2-cmd="s2_guarantee">🎊 3. 第二階段結算（保底補滿 100%）</button>
+        </div>
+
+        <!-- ④ 機密代號 -->
+        <div id="remote-s2-panel-cn" style="display:none; flex-direction:column; gap:8px;">
+          <button class="btn btn-gold" data-s2-cmd="s2_cn_start">🕵️ 1. 新局開局（隨機 25 詞）</button>
+          <button class="btn btn-outline" data-s2-cmd="s2_cn_turn">🔄 2. 手動換隊回合</button>
+        </div>
+
+        <!-- ⑤ 接力畫畫（天才衝衝衝） -->
+        <div id="remote-s2-panel-gp" style="display:none; flex-direction:column; gap:8px;">
+          <button class="btn btn-red" data-s2-cmd="s2_gp_start">🔴 1. 紅隊開始接力畫畫</button>
+          <button class="btn btn-gold" data-s2-cmd="s2_gp_draw">🟡 2. 金隊開始接力畫畫</button>
+          <button class="btn btn-outline" data-s2-cmd="s2_gp_guess">🎲 換一題重開本隊</button>
+          <div class="remote-grid">
+            <button class="btn btn-gold" data-s2-cmd="s2_gp_prev">✅ 猜對 (+500分)</button>
+            <button class="btn btn-red" data-s2-cmd="s2_gp_next">❌ 猜錯／揭曉</button>
+          </div>
         </div>
       </div>
 
@@ -846,13 +867,21 @@
           const rpFg = document.getElementById("remote-s2-panel-fg");
           const rpPd = document.getElementById("remote-s2-panel-pd");
           const rpR2 = document.getElementById("remote-s2-panel-r2");
+          const rpCn = document.getElementById("remote-s2-panel-cn");
+          const rpGp = document.getElementById("remote-s2-panel-gp");
           if (rpFg && rpPd && rpR2) {
             rpFg.style.display = sub2 === "findGrid" ? "flex" : "none";
             rpPd.style.display = sub2 === "photoDiff" ? "flex" : "none";
             rpR2.style.display = sub2 === "round2" ? "flex" : "none";
+            if (rpCn) rpCn.style.display = sub2 === "codenames" ? "flex" : "none";
+            if (rpGp) rpGp.style.display = sub2 === "gartic" ? "flex" : "none";
             document.getElementById("btn-remote-s2-tab-fg").style.background = sub2 === "findGrid" ? "rgba(216,166,108,0.35)" : "";
             document.getElementById("btn-remote-s2-tab-pd").style.background = sub2 === "photoDiff" ? "rgba(216,166,108,0.35)" : "";
             document.getElementById("btn-remote-s2-tab-r2").style.background = sub2 === "round2" ? "rgba(216,166,108,0.35)" : "";
+            const rtCn = document.getElementById("btn-remote-s2-tab-cn");
+            const rtGp = document.getElementById("btn-remote-s2-tab-gp");
+            if (rtCn) rtCn.style.background = sub2 === "codenames" ? "rgba(216,166,108,0.35)" : "";
+            if (rtGp) rtGp.style.background = sub2 === "gartic" ? "rgba(216,166,108,0.35)" : "";
           }
           return;
         }
@@ -916,6 +945,258 @@
             return;
           }
 
+          if (s2.subStage === "codenames") {
+            window._lastGpRenderKey = "";
+            buzzerArea.style.display = "none";
+            s2Area.style.display = "flex";
+            const cn = s2.cn || { cards: [], turn: "red" };
+            const isRedLeader = cn.redLeaderId === playerId;
+            const isGoldLeader = cn.goldLeaderId === playerId;
+            if (isRedLeader || isGoldLeader) {
+              const cardsHtml = (cn.cards || []).map((c) => {
+                const bg = c.type === "red" ? "#C62828" : c.type === "gold" ? "#D4AF37" : c.type === "bomb" ? "#212121" : "#6D5D4B";
+                const fg = c.type === "gold" ? "#2A0806" : "#FFF";
+                const op = c.revealed ? "0.3" : "1";
+                return `<div style="background:${bg}; color:${fg}; opacity:${op}; border-radius:8px; padding:8px 2px; font-size:0.78rem; font-weight:900; text-align:center; border:1px solid rgba(255,255,255,0.25);">${c.type === "bomb" ? "💣" : ""}${c.word}</div>`;
+              }).join("");
+              s2Content.innerHTML = `
+                <div style="font-size:1.15rem; font-weight:900; color:var(--gold-light);">🕵️ 您是【${isRedLeader ? "🔴 紅隊情報官" : "🟡 金隊情報官"}】</div>
+                <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">目前回合：${cn.turn === "red" ? "🔴 吉祥紅隊" : "🟡 如意金隊"}（請給隊員一個關鍵字＋數字線索）</div>
+                <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; width:100%;">${cardsHtml}</div>
+              `;
+            } else {
+              s2Content.innerHTML = `
+                <div style="font-size:2.4rem;">🕵️</div>
+                <div style="font-size:1.3rem; font-weight:900; color:var(--gold-light);">機密代號進行中</div>
+                <div style="font-size:1.05rem; color:#FFF; margin-top:6px;">目前輪到：${cn.turn === "red" ? "🔴 吉祥紅隊" : "🟡 如意金隊"}</div>
+                <div style="font-size:0.9rem; color:var(--text-muted); margin-top:6px;">請聽情報官提示，並看大螢幕討論要翻哪一張牌！</div>
+              `;
+            }
+            return;
+          }
+
+          if (s2.subStage === "gartic") {
+            buzzerArea.style.display = "none";
+            s2Area.style.display = "flex";
+            const rd = s2.rd || { activeTeam: "red", order: [], stepIndex: 0, phase: "ready" };
+            const order = rd.order || [];
+            const stepIdx = rd.stepIndex || 0;
+            const phase = rd.phase || "ready";
+            const curPid = order[stepIdx];
+            const isMyTurn = curPid === playerId;
+            const renderKey = `${rd.activeTeam}_${stepIdx}_${phase}_${rd.pickStep || 0}_${isMyTurn ? 1 : 0}_${rd.prompt || ""}`;
+            if (window._lastGpRenderKey === renderKey) return;
+            window._lastGpRenderKey = renderKey;
+            clearInterval(window._rdDrawTimer);
+
+            if (phase === "result") {
+              s2Content.innerHTML = `
+                <div style="font-size:2.4rem;">${rd.winner === "win" ? "🎉" : "⏰"}</div>
+                <div style="font-size:1.3rem; font-weight:900; color:var(--gold-light);">本局答案：${rd.prompt || ""}</div>
+                <div style="font-size:0.95rem; color:var(--text-muted);">${rd.winner === "win" ? "恭喜猜對！全隊 +500 分" : "請看大螢幕回顧接力畫作！"}</div>
+              `;
+              return;
+            }
+
+            if (phase === "pick") {
+              const oppTeam = rd.opponentTeam || (rd.activeTeam === "red" ? "gold" : "red");
+              const isOpponent = me.team === oppTeam;
+              const oppLabel = oppTeam === "red" ? "🔴 吉祥紅隊" : "🟡 如意金隊";
+              if (isOpponent) {
+                const partsPool = (window.STAGE2_DATA && window.STAGE2_DATA.garticParts) || {
+                  who: ["皮卡丘", "哆啦A夢", "蠟筆小新", "海綿寶寶", "財神爺", "警察", "廚師", "太空人", "大象", "長頸鹿", "企鵝", "青蛙"],
+                  where: ["在泡湯", "戴著墨鏡", "拿著氣球", "在101旁邊", "在夜市", "騎著摩托車", "在看電視", "拿著紅包", "撐著雨傘", "穿著高跟鞋"],
+                  action: ["跳街舞", "吃西瓜", "放鞭炮", "吃火鍋", "唱卡拉OK", "釣魚", "大掃除", "喝珍珠奶茶", "打麻將", "嚇到跳起來"]
+                };
+                const pStep = rd.pickStep || 0;
+                const picked = rd.pickedParts || {};
+                const stepCfg = [
+                  { key: "who", title: "👤 第 1 步：選擇【人物／動物】", list: partsPool.who || [] },
+                  { key: "where", title: "📍 第 2 步：選擇【地點／狀態】", list: partsPool.where || [] },
+                  { key: "action", title: "🏃 第 3 步：選擇【動作】", list: partsPool.action || [] }
+                ][Math.min(pStep, 2)];
+                const previewTxt = [picked.who, picked.where, picked.action].filter(Boolean).join(" ＋ ");
+                const pillsHtml = stepCfg.list.map((word) =>
+                  `<button class="mini-btn rd-part-opt" data-word="${word}" style="padding:10px 14px; font-size:1rem; font-weight:800;">${word}</button>`
+                ).join("");
+                s2Content.innerHTML = `
+                  <div style="font-size:1.15rem; font-weight:900; color:var(--gold-light);">🎯 您是出題方（${oppLabel}）！</div>
+                  <div style="font-size:1rem; font-weight:800; color:#FFF; margin-top:2px;">${stepCfg.title}</div>
+                  ${previewTxt ? `<div style="font-size:0.9rem; color:#FFE082; background:rgba(216,166,108,0.16); padding:6px 12px; border-radius:10px;">目前已選：${previewTxt}</div>` : ""}
+                  <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0;">${pillsHtml}</div>
+                  <button class="btn btn-gold" id="btn-rd-confirm-part" disabled style="opacity:0.5;">
+                    ${pStep < 2 ? "✅ 確認選擇，換下一部分 ➜" : "🎯 確認出題！開始接力畫畫"}
+                  </button>
+                `;
+                let selectedWord = "";
+                const btnConfirm = document.getElementById("btn-rd-confirm-part");
+                s2Content.querySelectorAll(".rd-part-opt").forEach((b) => {
+                  b.onclick = () => {
+                    selectedWord = b.getAttribute("data-word");
+                    s2Content.querySelectorAll(".rd-part-opt").forEach((x) => {
+                      x.style.background = "";
+                      x.style.borderColor = "";
+                    });
+                    b.style.background = "rgba(216,166,108,0.45)";
+                    b.style.borderColor = "#FFD54F";
+                    btnConfirm.disabled = false;
+                    btnConfirm.style.opacity = "1";
+                  };
+                });
+                btnConfirm.onclick = () => {
+                  if (!selectedWord) return;
+                  const nextPicked = Object.assign({}, picked, { [stepCfg.key]: selectedWord });
+                  if (pStep < 2) {
+                    stateRef.child("stage2/rd").update({
+                      pickedParts: nextPicked,
+                      pickStep: pStep + 1
+                    });
+                    showToast(`✅ 已選「${selectedWord}」，進入第 ${pStep + 2} 步`);
+                  } else {
+                    const finalPrompt = `${nextPicked.who || ""} ${nextPicked.where || ""} ${nextPicked.action || ""}`.trim();
+                    stateRef.child("stage2/rd").update({
+                      pickedParts: nextPicked,
+                      phase: "ready",
+                      prompt: finalPrompt,
+                      categoryName: "對手組合出題"
+                    });
+                    showToast("🎯 出題完成！第 1 棒準備開始畫畫！");
+                  }
+                };
+              } else {
+                s2Content.innerHTML = `
+                  <div style="font-size:2.4rem;">⏳</div>
+                  <div style="font-size:1.25rem; font-weight:900; color:var(--gold-light);">等待對方（${oppLabel}）組合考題...</div>
+                  <div style="font-size:0.95rem; color:var(--text-muted); margin-top:6px;">對方正依序點選「人物 → 地點 → 動作」來出題！</div>
+                `;
+              }
+              return;
+            }
+
+            if (!isMyTurn) {
+              const isMyTeamLast = order.length > 0 && order[order.length - 1] === playerId;
+              const curName = (curPid && allPlayers[curPid] && allPlayers[curPid].char) || "隊友";
+              const teamName = rd.activeTeam === "red" ? "🔴 吉祥紅隊" : "🟡 如意金隊";
+              if (isMyTeamLast) {
+                s2Content.innerHTML = `
+                  <div style="font-size:2.4rem;">🤫</div>
+                  <div style="font-size:1.25rem; font-weight:900; color:var(--gold-light);">您是本隊【最後一棒猜題者】！</div>
+                  <div style="font-size:0.95rem; color:var(--text-muted); margin-top:6px;">目前第 ${stepIdx + 1}/${order.length} 棒（${curName}）作畫中，請勿偷看隊友手機，等輪到您再看最終畫作猜題！</div>
+                `;
+              } else {
+                s2Content.innerHTML = `
+                  <div style="font-size:2.4rem;">🎨</div>
+                  <div style="font-size:1.25rem; font-weight:900; color:var(--gold-light);">${teamName} 接力畫畫中</div>
+                  <div style="font-size:1rem; color:#FFF; margin-top:6px;">目前輪到：${curName}（第 ${stepIdx + 1} / ${order.length} 棒）</div>
+                  <div style="font-size:0.9rem; color:var(--text-muted); margin-top:6px;">請看大螢幕一起幫隊友加油！</div>
+                `;
+              }
+              return;
+            }
+
+            if (phase === "guess") {
+              s2Content.innerHTML = `
+                <div style="font-size:1.2rem; font-weight:900; color:var(--gold-light);">🤔 最後一棒！請看圖猜題！</div>
+                <div style="font-size:0.9rem; color:var(--text-muted);">請大聲唸出你的答案，由主持人判定是否得分！</div>
+                ${rd.currentImage ? `<img src="${rd.currentImage}" style="width:100%; max-width:360px; border-radius:14px; border:2px solid var(--gold-main); background:#FFF;" />` : `<div style="color:#ccc;">（尚無畫作）</div>`}
+              `;
+              return;
+            }
+
+            if (phase === "ready") {
+              s2Content.innerHTML = `
+                <div style="font-size:1.1rem; font-weight:800; color:var(--gold-light);">🖌️ 輪到您【第 ${stepIdx + 1} 棒】接力作畫！</div>
+                <div style="font-size:1.45rem; font-weight:900; color:#FFF; background:rgba(216,166,108,0.22); border:2px solid var(--gold-main); border-radius:14px; padding:12px 16px;">題目：${rd.prompt || ""}</div>
+                ${rd.currentImage ? `<div style="font-size:0.88rem; color:var(--text-muted);">上一棒畫到這裡，等等請接著補充：</div><img src="${rd.currentImage}" style="width:100%; max-width:260px; border-radius:10px; border:1px solid var(--gold-main); background:#FFF;" />` : ""}
+                <button class="btn btn-gold" id="btn-rd-start-draw" style="margin-top:6px;">🎨 看完題目，開始作畫（限時 ${rd.durationSec || 15} 秒）</button>
+              `;
+              document.getElementById("btn-rd-start-draw").onclick = () => {
+                stateRef.child("stage2/rd").update({ phase: "drawing", drawStartTs: Date.now() });
+              };
+              return;
+            }
+
+            // phase === "drawing"
+            s2Content.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                <span style="font-size:1.05rem; font-weight:900; color:#FFF;">題目：${rd.prompt || ""}</span>
+                <span id="rd-timer-text" style="font-size:1.15rem; font-weight:900; color:#FFD54F; background:rgba(211,47,47,0.6); padding:4px 12px; border-radius:999px;">⏱️ ${rd.durationSec || 15} 秒</span>
+              </div>
+              <canvas id="gp-canvas" width="640" height="480" style="width:100%; max-width:380px; aspect-ratio:4/3; height:auto; background:#FFFDF7; border-radius:14px; border:2px solid var(--gold-main); touch-action:none;"></canvas>
+              <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                <button class="mini-btn gp-color" data-c="#1A1A1A" style="background:#1A1A1A; color:#FFF;">黑</button>
+                <button class="mini-btn gp-color" data-c="#D32F2F" style="background:#D32F2F; color:#FFF;">紅</button>
+                <button class="mini-btn gp-color" data-c="#1976D2" style="background:#1976D2; color:#FFF;">藍</button>
+                <button class="mini-btn gp-color" data-c="#2E7D32" style="background:#2E7D32; color:#FFF;">綠</button>
+                <button class="mini-btn gp-color" data-c="#F57C00" style="background:#F57C00; color:#FFF;">橘</button>
+                <button class="mini-btn" id="btn-gp-clear">🧹 還原底圖</button>
+              </div>
+              <button class="btn btn-gold" id="btn-gp-send-draw">📤 提前完成送出</button>
+            `;
+            const canvas = document.getElementById("gp-canvas");
+            const ctx = canvas.getContext("2d");
+            const drawBase = () => {
+              ctx.fillStyle = "#FFFDF7";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              if (rd.currentImage) {
+                const baseImg = new Image();
+                baseImg.onload = () => ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+                baseImg.src = rd.currentImage;
+              }
+            };
+            drawBase();
+            ctx.lineWidth = 8;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.strokeStyle = "#1A1A1A";
+            let drawing = false;
+            const getPos = (e) => {
+              const r = canvas.getBoundingClientRect();
+              const t = e.touches ? e.touches[0] : e;
+              return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+            };
+            const startDraw = (e) => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 0.1, p.y); ctx.stroke(); };
+            const moveDraw = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+            const endDraw = () => { drawing = false; };
+            canvas.addEventListener("pointerdown", startDraw);
+            canvas.addEventListener("pointermove", moveDraw);
+            canvas.addEventListener("pointerup", endDraw);
+            canvas.addEventListener("pointercancel", endDraw);
+            s2Content.querySelectorAll(".gp-color").forEach((b) => {
+              b.onclick = () => { ctx.strokeStyle = b.getAttribute("data-c"); };
+            });
+            document.getElementById("btn-gp-clear").onclick = drawBase;
+
+            let submitted = false;
+            const submitRelayDraw = () => {
+              if (submitted) return;
+              submitted = true;
+              clearInterval(window._rdDrawTimer);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+              const nextStep = stepIdx + 1;
+              const isNextGuesser = nextStep >= order.length - 1;
+              const nextHist = [...(rd.historyImages || []), { pid: playerId, char: me.char, img: dataUrl }];
+              stateRef.child("stage2/rd").update({
+                currentImage: dataUrl,
+                historyImages: nextHist,
+                stepIndex: nextStep,
+                phase: isNextGuesser ? "guess" : "ready"
+              });
+              showToast("🎨 已交棒給下一位！");
+            };
+            document.getElementById("btn-gp-send-draw").onclick = submitRelayDraw;
+
+            let left = rd.durationSec || 15;
+            window._rdDrawTimer = setInterval(() => {
+              left = Math.max(0, left - 1);
+              const tEl = document.getElementById("rd-timer-text");
+              if (tEl) tEl.textContent = `⏱️ ${left} 秒`;
+              if (left <= 0) submitRelayDraw();
+            }, 1000);
+            return;
+          }
+
+          window._lastGpRenderKey = "";
           // findGrid 或 photoDiff：全員皆可使用團體搶答按鈕！
           s2Area.style.display = "none";
           buzzerArea.style.display = "flex";
